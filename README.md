@@ -19,3 +19,16 @@ dotnet run --project src/Cli
 | `linux-x64` | 78,79 МБ |
 
 Порівняння: `self-contained` збірка під `linux-x64` вийшла більшою за збірку під `win-x64`, оскільки для кожної цільової платформи вкладається свій набір компонентів runtime та залежностей під відповідну ОС і архітектуру.
+## Структура CrossApp (Лабораторна 2)
+
+* `src/Core` — бібліотека класів (`EnvironmentInfo`, `EnvironmentReport`), у майбутньому тут будуть каталоги `Dto/`, `Domain/`, `Storage/` для предметної області «Замовлення» (`Customer`, `Product`, `Order`, `OrderLine`).
+* `src/Cli` — консольний застосунок, який посилається на `Core` (`ProjectReference`) і відповідає лише за вивід даних.
+
+## Команди
+
+```bash
+dotnet build
+dotnet run --project src/Cli
+dotnet run --project src/Cli -- --json
+dotnet publish src/Cli -c Release -r win-x64 --self-contained true -o out/self-contained
+dotnet publish src/Cli -c Release -r win-x64 --self-contained false -o out/framework-dependent
