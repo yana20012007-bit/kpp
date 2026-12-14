@@ -1,23 +1,34 @@
-﻿using System.Text;
-using System.Text.Json;
-using Core;
+﻿using System.Globalization;
+using System.Text;
+using Core.Dto;
+using Core.Import;
 
 Console.OutputEncoding = Encoding.UTF8;
 
-bool asJson = args.Contains("--json", StringComparer.OrdinalIgnoreCase);
-EnvironmentReport report = EnvironmentInfo.Collect();
+string path = args.Length > 0 ? args[0] : Path.Combine("data", "sample.csv");
 
-if (asJson)
+if (!File.Exists(path))
 {
-    Console.WriteLine(JsonSerializer.Serialize(report));
-    return;
+    Console.WriteLine($"Файл не знайдено: {Path.GetFullPath(path)}");
+    return 1;
 }
 
-Console.WriteLine("CrossApp – інформація про середовище");
-Console.WriteLine(new string('-', 52));
-Console.WriteLine($"ОС             : {report.OsDescription}");
-Console.WriteLine($"Runtime        : {report.FrameworkDescription}");
-Console.WriteLine($"Архітектура    : {report.ProcessArchitecture}");
-Console.WriteLine($"RID (визначено): {report.DetectedRid}");
-Console.WriteLine($"RID (від .NET) : {report.ReportedRid}");
-Console.WriteLine($"Каталог        : {report.BaseDirectory}");
+ImportResult<ProductDto> result = ProductCsvImporter.Load(path);
+
+Console.WriteLine($"Завантажено записів: {result.Items.Count}");
+
+foreach (ProductDto item in result.Items.Take(5))
+{
+    Console.WriteLine($"  {item.Id,-7} {item.Name,-28} {item.Price.ToString("F2", CultureInfo.InvariantCulture),8}");
+}
+
+if (result.Errors.Count > 0)
+{
+    Console.WriteLine($"Пропущено рядків: {result.Errors.Count}");
+    foreach (string err in result.Errors)
+    {
+        Console.WriteLine($"  ! {err}");
+    }
+}
+
+return 0;
