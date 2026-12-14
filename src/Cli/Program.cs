@@ -13,7 +13,14 @@ if (!File.Exists(path))
     return 1;
 }
 
-ImportResult<ProductDto> result = ProductCsvImporter.Load(path);
+string ext = Path.GetExtension(path).ToLowerInvariant();
+
+ImportResult<ProductDto> result = ext switch
+{
+    ".csv" => ProductCsvImporter.Load(path),
+    ".json" => ProductJsonImporter.Load(path),
+    _ => throw new NotSupportedException($"Непідтримуваний формат файлу: '{ext}'")
+};
 
 Console.WriteLine($"Завантажено записів: {result.Items.Count}");
 
@@ -30,5 +37,11 @@ if (result.Errors.Count > 0)
         Console.WriteLine($"  ! {err}");
     }
 }
+
+int total = result.Items.Count + result.Errors.Count;
+double errorPercent = total == 0 ? 0.0 : (double)result.Errors.Count / total * 100.0;
+
+Console.WriteLine(
+    $"Статистика: усього {total} / прийнято {result.Items.Count} / пропущено {result.Errors.Count} / помилок {errorPercent.ToString("F1", CultureInfo.InvariantCulture)}%");
 
 return 0;
