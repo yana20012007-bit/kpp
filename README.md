@@ -32,3 +32,9 @@ dotnet run --project src/Cli
 dotnet run --project src/Cli -- --json
 dotnet publish src/Cli -c Release -r win-x64 --self-contained true -o out/self-contained
 dotnet publish src/Cli -c Release -r win-x64 --self-contained false -o out/framework-dependent
+| Режим / параметр | Розмір | Файлів | Потрібен runtime |
+| --- | --- | --- | --- |
+| `self-contained` | 76,85 МБ | 194 | ні |
+| `framework-dependent` | 0,19 МБ | 7 | так (.NET 10) |
+| `single-file` | 70,15 МБ | 3 | ні |
+| `trimmed` | 19.54 МБ | 35 | ні |
